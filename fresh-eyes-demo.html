@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fresh Eyes - Checkout Diagnostic</title>
+<style>
+:root{--fp-blue:#003D7C;--fp-red:#E31837;--fp-green:#0B8043;--fp-lightblue:#E8EFF7;--fp-lightred:#FDF0F2;--fp-lightgreen:#E6F4EA;--fp-amber:#FF8F00;--fp-lightamber:#FFF8E1;--fp-grey:#f5f6f8;--fp-dark:#1a1a1a;--fp-mid:#555;--fp-border:#dce3eb}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--fp-grey);color:var(--fp-dark);min-height:100vh;padding-bottom:76px;transition:all 0.3s;font-size:14px}
+body.desktop-mode{font-size:15.5px}
+body.desktop-mode .ctr{max-width:900px;padding:30px 32px}
+body.desktop-mode .problem-card{display:inline-block;width:48%;vertical-align:top;margin-right:2%}
+.ctr{max-width:520px;margin:0 auto;padding:22px 18px}
+.card{background:#fff;border:1px solid var(--fp-border);border-radius:12px;padding:15px;margin:10px 0}
+.card h3{font-size:14px;font-weight:700;color:var(--fp-blue);margin-bottom:4px}
+.card p{font-size:13px;color:var(--fp-mid);line-height:1.55}
+.btn{display:block;width:100%;padding:14px;border:none;border-radius:11px;font-size:14px;font-weight:600;cursor:pointer;text-align:center;margin-top:12px}
+.btn-inline{display:inline-block;width:auto;padding:11px 20px;margin:4px 4px 4px 0}
+.bp{background:var(--fp-blue);color:#fff}
+.bp:hover{background:#002D5C}
+.bo{background:#fff;color:var(--fp-blue);border:1.5px solid var(--fp-blue)}
+.bo:hover{background:var(--fp-lightblue)}
+.bg{background:var(--fp-green);color:#fff}
+.bg:hover{background:#096B36}
+.br{background:var(--fp-red);color:#fff}
+.br:hover{background:#B8132D}
+.btn-small{padding:9px 16px;font-size:13px;width:auto;display:inline-block}
+.fade{animation:fi .2s ease}
+@keyframes fi{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+.hero{text-align:center;padding:30px 0 14px}
+.hero img{height:32px;margin-bottom:10px}
+.hero h1{font-size:26px;font-weight:700;color:var(--fp-blue);margin-bottom:3px;line-height:1.3}
+.hero .sub{font-size:14px;color:var(--fp-mid);line-height:1.5}
+.value-card{background:var(--fp-lightblue);border-left:3px solid var(--fp-blue);border-radius:0 10px 10px 0;padding:12px 14px;margin-bottom:8px}
+.value-card strong{font-size:13.5px;font-weight:700;color:var(--fp-blue)}
+.value-card p{font-size:13px;color:var(--fp-mid);margin-top:2px;line-height:1.5}
+.tracker{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--fp-border);padding:8px 14px;z-index:100}
+.tracker-inner{max-width:520px;margin:0 auto;display:flex;justify-content:space-between}
+.ts{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:4px 8px;border-radius:6px}
+.ts:hover{background:var(--fp-lightblue)}
+.ts .td{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;border:2px solid var(--fp-border);color:#999}
+.ts.act .td{background:var(--fp-blue);border-color:var(--fp-blue);color:#fff}
+.ts.done .td{background:var(--fp-green);border-color:var(--fp-green);color:#fff}
+.ts .tl{font-size:9px;color:#999;font-weight:600;text-transform:uppercase}
+.ts.act .tl{color:var(--fp-blue)}
+.sh{margin:20px 0 10px}
+.sh .sn{font-size:11px;font-weight:700;color:var(--fp-blue);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
+.sh h2{font-size:20px;font-weight:700;color:var(--fp-blue);margin-bottom:3px}
+.sh p{font-size:14px;color:var(--fp-mid);line-height:1.45}
+.walk-prompt{background:var(--fp-lightblue);border-left:3px solid var(--fp-blue);border-radius:0 10px 10px 0;padding:11px 13px;margin:10px 0}
+.walk-prompt .wp-label{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--fp-blue);opacity:.7;margin-bottom:3px}
+.walk-prompt p{font-size:11.5px;color:var(--fp-blue);line-height:1.4;font-weight:500}
+.challenge{background:var(--fp-lightred);border-left:3px solid var(--fp-red);border-radius:0 8px 8px 0;padding:10px 13px;margin:8px 0}
+.challenge .ch-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--fp-red);opacity:.8;margin-bottom:2px}
+.challenge p{font-size:13px;color:#9B1B30;line-height:1.45;font-weight:500}
+.sym-card{background:#fff;border:1.5px solid var(--fp-border);border-radius:12px;margin:14px 0;overflow:hidden;transition:border-color .15s}
+.sym-card.open{border-color:var(--fp-blue)}
+.sym-hd{padding:14px 16px;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.sym-hd .sym-faq{font-size:14px;font-weight:600;color:#333;line-height:1.4;flex:1}
+.sym-hd .arr{width:20px;height:20px;border-radius:50%;background:var(--fp-lightblue);display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--fp-blue);flex-shrink:0;margin-left:8px;transition:transform .15s}
+.sym-card.open .arr{transform:rotate(90deg)}
+.sym-bd{padding:0 15px 15px}
+.more-signs{margin:6px 0 10px}
+.more-signs-btn{font-size:12px;color:var(--fp-blue);font-weight:600;cursor:pointer;padding:3px 0;opacity:.8}
+.more-signs ul{margin-top:5px;padding-left:14px}
+.more-signs li{font-size:12.5px;color:#888;line-height:1.45;margin-bottom:3px}
+.obs-box{background:var(--fp-lightblue);border-radius:8px;padding:11px 13px;margin:8px 0}
+.obs-box .obs-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--fp-blue);opacity:.7;margin-bottom:3px}
+.obs-box p{font-size:13px;color:var(--fp-blue);line-height:1.45;font-weight:500}
+.img-box{margin:8px 0 2px;border-radius:8px;overflow:hidden;border:1px solid var(--fp-border)}
+.img-box img{width:100%;display:block;object-fit:cover;max-height:160px}
+.img-cap{font-size:9.5px;color:#999;padding:2px 4px 6px;line-height:1.3;font-style:italic}
+.layer-label{font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;margin:14px 0 6px;padding-left:2px;color:var(--fp-blue)}
+.layer-label-d{font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;margin:10px 0 6px;padding-left:2px;color:#E65100}
+.opt{background:#fff;border:1.5px solid var(--fp-border);border-radius:8px;padding:12px 14px;margin-bottom:7px;cursor:pointer;font-size:13.5px;line-height:1.4;color:#444;transition:all .15s;position:relative}
+.opt:hover{border-color:var(--fp-blue);background:var(--fp-lightblue)}
+.opt.selected{border-color:var(--fp-blue);background:var(--fp-lightblue);font-weight:600;color:var(--fp-blue)}
+.opt.selected::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--fp-blue);border-radius:3px 0 0 3px}
+.deeper-zone{margin-left:12px;padding-left:12px;border-left:2px solid #FFB74D;margin-top:10px}
+.opt-d{background:#fff;border:1.5px solid #FFE0B2;border-radius:8px;padding:12px 14px;margin-bottom:7px;cursor:pointer;font-size:13px;line-height:1.4;color:#555;transition:all .15s;position:relative}
+.opt-d:hover{border-color:#FB8C00;background:#FFF8F0}
+.opt-d.selected{border-color:#FB8C00;background:#FFF3E0;font-weight:600;color:#E65100}
+.opt-d.selected::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:#FB8C00;border-radius:3px 0 0 3px}
+.opt-d.opp-hint{border-color:#FFD54F;background:linear-gradient(135deg,#FFFDE7,#fff);position:relative;overflow:hidden}
+.opt-d.opp-hint::after{content:'';position:absolute;top:0;left:-100%;width:60%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,213,79,.2),transparent);animation:hint-shimmer 3s ease-in-out infinite}
+@keyframes hint-shimmer{0%{left:-100%}50%{left:100%}100%{left:100%}}
+.response-box{background:var(--fp-lightgreen);border-left:3px solid var(--fp-green);border-radius:0 10px 10px 0;padding:13px 15px;margin:10px 0}
+.response-box p{font-size:13px;color:#1B5E20;line-height:1.55}
+/* Noted badge - replaces solutions during diagnosis */
+.noted-badge{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#E6F4EA;border-radius:8px;margin:8px 0;font-size:12.5px;color:var(--fp-green);font-weight:600}
+.noted-badge .noted-icon{width:20px;height:20px;border-radius:50%;background:var(--fp-green);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px}
+/* Add to list button */
+.add-btn{display:inline-block;padding:8px 16px;margin:6px 0;background:var(--fp-green);color:#fff;border:none;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer}
+.add-btn:hover{background:#096B36}
+.add-btn.added{background:#aaa;cursor:default}
+/* Solutions on results page */
+.sol-zone{margin-top:10px}
+.sol-header{font-size:9px;font-weight:700;color:var(--fp-green);margin:12px 0 6px;text-transform:uppercase;letter-spacing:.4px;display:flex;align-items:center;gap:6px}
+.sol-item{background:#fff;border:1.5px solid #C8E6C9;border-radius:8px;padding:11px 65px 11px 13px;margin-bottom:6px;cursor:pointer;font-size:13px;line-height:1.4;color:#333;display:flex;align-items:flex-start;gap:8px;transition:all .15s;position:relative}
+.sol-item:hover{border-color:var(--fp-green);background:var(--fp-lightgreen)}
+.sol-item.added{border-color:var(--fp-green);background:var(--fp-lightgreen)}
+.sol-item.is-tried{opacity:.5;border-color:#e0e0e0;background:#fafafa}
+.sol-left{display:flex;align-items:flex-start;gap:8px;flex:1}
+.sol-cb{width:16px;height:16px;border:2px solid #A5D6A7;border-radius:3px;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center}
+.sol-cb.checked{background:var(--fp-green);border-color:var(--fp-green)}
+.sol-cb.checked::after{content:"";display:block;width:4px;height:7px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg);margin-top:-1px}
+.sol-text{font-size:13px;color:#333;line-height:1.4}
+.sol-tier{font-size:10px;padding:3px 6px;border-radius:3px;font-weight:700;letter-spacing:.3px}
+.sol-tier.quick{background:#E6F4EA;color:var(--fp-green)}
+.sol-tier.team{background:var(--fp-lightblue);color:var(--fp-blue)}
+.sol-tier.esc{background:var(--fp-lightred);color:var(--fp-red)}
+.tried-btn{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:11px;color:#bbb;cursor:pointer;padding:3px 8px;border-radius:4px;white-space:nowrap}
+.tried-btn:hover{color:var(--fp-blue);background:var(--fp-lightblue)}
+/* Problem-solution card on results */
+.problem-card{background:#fff;border:1px solid var(--fp-border);border-radius:12px;margin:12px 0;overflow:hidden}
+.problem-card-header{padding:12px 14px;background:var(--fp-lightblue);border-bottom:1px solid var(--fp-border)}
+.problem-card-header .pc-section{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--fp-blue);opacity:.7}
+.problem-card-header .pc-noticed{font-size:13.5px;font-weight:600;color:var(--fp-blue);margin-top:2px}
+.problem-card-body{padding:13px 15px}
+.pc-think{font-size:12.5px;color:#E65100;margin-bottom:6px;font-weight:500}
+.pc-insight{font-size:12.5px;color:#1B5E20;background:var(--fp-lightgreen);border-radius:6px;padding:10px 12px;margin-bottom:10px;line-height:1.5}
+/* Free text */
+.free-text-box{margin-top:10px;padding:10px 12px;background:#fff;border-radius:8px;border:1.5px dashed var(--fp-border)}
+.free-text-box label{font-size:12px;color:#999;display:block;margin-bottom:4px}
+.free-text-box textarea{width:100%;border:1px solid var(--fp-border);border-radius:6px;padding:9px;font-size:13px;resize:vertical;min-height:48px;font-family:inherit;color:var(--fp-dark)}
+/* Action float */
+.action-float{position:fixed;bottom:70px;right:16px;background:var(--fp-blue);color:#fff;border-radius:20px;padding:9px 16px;font-size:12px;font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.15);z-index:99;cursor:pointer;display:none;align-items:center;gap:5px}
+.action-float.show{display:flex}
+/* View toggle */
+.view-toggle{position:absolute;top:12px;right:12px;z-index:200;background:#fff;border:1px solid var(--fp-border);border-radius:6px;padding:4px 8px;font-size:9.5px;cursor:pointer;color:var(--fp-mid);font-weight:600}
+.view-toggle:hover{background:var(--fp-lightblue)}
+/* Results */
+.results-tier{background:#fff;border:1px solid var(--fp-border);border-radius:10px;margin:9px 0;padding:13px}
+.results-tier h3{font-size:12px;font-weight:700;margin-bottom:6px}
+.results-tier.tier-quick{border-left:3px solid var(--fp-green)}
+.results-tier.tier-quick h3{color:var(--fp-green)}
+.results-tier.tier-team{border-left:3px solid var(--fp-blue)}
+.results-tier.tier-team h3{color:var(--fp-blue)}
+.results-tier.tier-esc{border-left:3px solid var(--fp-red)}
+.results-tier.tier-esc h3{color:var(--fp-red)}
+.results-section-label{font-size:9px;color:#999;font-weight:700;text-transform:uppercase;letter-spacing:.4px;margin:8px 0 4px;padding-top:6px;border-top:1px solid #f0f0f0}
+.results-item{font-size:13px;color:#333;padding:5px 0 5px 10px;border-left:2px solid var(--fp-border);margin-bottom:4px;line-height:1.45}
+.results-item.tier-quick{border-left-color:var(--fp-green)}
+.results-item.tier-team{border-left-color:var(--fp-blue)}
+.results-item.tier-esc{border-left-color:var(--fp-red)}
+.notes-collected{margin-top:10px;padding:11px 13px;background:var(--fp-lightamber);border-left:3px solid var(--fp-amber);border-radius:0 8px 8px 0}
+.notes-collected h4{font-size:10px;color:var(--fp-amber);font-weight:700;margin-bottom:4px;text-transform:uppercase;letter-spacing:.3px}
+.notes-collected li{font-size:13px;color:#555;margin-left:14px;margin-bottom:4px;line-height:1.45}
+.note-tag{display:inline-block;font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;color:var(--fp-amber);background:var(--fp-lightamber);border-radius:4px;padding:1px 6px;margin-right:5px;vertical-align:middle}
+.panel{background:#fff;border:1px solid var(--fp-border);border-radius:10px;margin:9px 0;padding:13px}
+.panel h3{font-size:12px;font-weight:700;color:var(--fp-blue);margin-bottom:8px}
+/* Intro redesign */
+.intro-headline{text-align:center;padding:28px 0 8px}
+.intro-headline h1{font-size:23px;font-weight:800;color:var(--fp-blue);line-height:1.25;margin-bottom:6px}
+.intro-headline .intro-tag{font-size:13px;color:var(--fp-mid);line-height:1.45}
+.intro-hook{background:var(--fp-lightred);border-radius:12px;padding:16px 18px;margin:16px 0 18px;position:relative;overflow:hidden}
+.intro-hook::before{content:'';position:absolute;top:-20px;right:-20px;width:80px;height:80px;background:var(--fp-red);opacity:.07;border-radius:50%}
+.intro-hook .hook-q{font-size:15px;font-weight:700;color:var(--fp-red);line-height:1.35;margin-bottom:5px}
+.intro-hook .hook-a{font-size:13px;color:#9B1B30;line-height:1.5}
+.intro-path{background:#fff;border:1.5px solid var(--fp-border);border-radius:14px;padding:20px 14px 14px;margin:14px 0}
+.intro-path .path-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--fp-blue);opacity:.7;text-align:center;margin-bottom:14px}
+.path-stations{display:flex;align-items:center;justify-content:center;gap:0;position:relative}
+.path-node{display:flex;flex-direction:column;align-items:center;gap:5px;flex-shrink:0}
+.path-dot{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;box-shadow:0 2px 8px rgba(0,61,124,.15)}
+.path-dot.dot-sco{background:var(--fp-blue)}
+.path-dot.dot-rco{background:var(--fp-green)}
+.path-dot.dot-decide{background:var(--fp-amber)}
+.path-dot.dot-floor{background:var(--fp-red)}
+.path-label{font-size:10px;font-weight:700;color:var(--fp-dark);text-align:center;white-space:nowrap}
+.path-connector{width:24px;height:2px;background:linear-gradient(90deg,var(--fp-border),var(--fp-blue));flex-shrink:0;margin:0 3px;margin-bottom:20px;position:relative}
+.path-connector::after{content:'';position:absolute;right:-1px;top:-3px;width:0;height:0;border-top:4px solid transparent;border-bottom:4px solid transparent;border-left:5px solid var(--fp-blue)}
+.path-time{text-align:center;margin-top:12px;font-size:12px;color:var(--fp-mid)}
+.path-time strong{color:var(--fp-blue)}
+.intro-promise{display:flex;align-items:flex-start;gap:10px;background:var(--fp-lightgreen);border-radius:10px;padding:13px 14px;margin:12px 0}
+.intro-promise .promise-icon{width:26px;height:26px;border-radius:50%;background:var(--fp-green);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;margin-top:1px}
+.intro-promise .promise-text{font-size:13px;color:#1B5E20;line-height:1.5}
+.intro-promise .promise-text strong{font-weight:700}
+/* Opportunity card */
+.opportunity-box{background:linear-gradient(135deg,#FFFDE7 0%,#F9FBE7 100%);border:2px solid #FFD54F;border-radius:10px;padding:13px 15px;margin:10px 0;position:relative;overflow:hidden}
+.opportunity-box::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:linear-gradient(45deg,transparent 40%,rgba(255,213,79,.15) 50%,transparent 60%);animation:shimmer 3s infinite}
+@keyframes shimmer{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+.opportunity-label{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:#F9A825;text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px}
+.opportunity-label .opp-icon{font-size:14px}
+.opportunity-box p{font-size:13px;color:#5D4037;line-height:1.5;position:relative}
+/* Brand mark */
+.brand-mark{position:absolute;top:12px;left:14px;z-index:200;font-size:10px;font-weight:800;color:var(--fp-blue);letter-spacing:.4px;text-transform:uppercase;opacity:.6}
+.brand-mark.hidden{display:none}
+/* Takeaway bullet list */
+.takeaway-list{list-style:none;margin:6px 0 0;padding:0}
+.takeaway-list li{position:relative;padding:5px 0 5px 24px;font-size:13px;color:#1B5E20;line-height:1.5}
+.takeaway-list li::before{content:"\2713";position:absolute;left:0;top:5px;width:16px;height:16px;border-radius:50%;background:var(--fp-green);color:#fff;font-size:10px;display:flex;align-items:center;justify-content:center;font-weight:700}
+/* How-to tutorial */
+.howto{background:#fff;border:1.5px solid var(--fp-border);border-radius:14px;padding:16px 16px 14px;margin:14px 0}
+.howto .howto-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--fp-blue);opacity:.7;margin-bottom:10px}
+.howto ol{list-style:none;margin:0;padding:0;counter-reset:step}
+.howto li{position:relative;padding:0 0 12px 34px;font-size:13px;color:var(--fp-dark);line-height:1.4;counter-increment:step}
+.howto li:last-child{padding-bottom:0}
+.howto li::before{content:counter(step);position:absolute;left:0;top:-1px;width:24px;height:24px;border-radius:50%;background:var(--fp-blue);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.howto li strong{color:var(--fp-blue);font-weight:700}
+@media print{.tracker,.action-float,.view-toggle,.no-print{display:none!important}body{padding:0;background:#fff}.ctr{max-width:100%;padding:20px 30px}.panel,.results-tier,.card,.problem-card{break-inside:avoid;page-break-inside:avoid}input,textarea{border:none!important;padding:4px 0!important;font-size:11px!important}.btn{display:none!important}}
+@media(min-width:600px){body.desktop-mode .sym-card{display:inline-block;width:48%;vertical-align:top;margin-right:2%}body.desktop-mode .tracker-inner{max-width:900px}}
+/* WIP badge */
+.wip-badge{position:absolute;z-index:300;display:flex;align-items:center;gap:5px;background:var(--fp-lightamber);border:1.5px solid var(--fp-amber);border-radius:20px;padding:5px 11px 5px 8px;font-size:10.5px;font-weight:700;color:#B36A00;letter-spacing:.3px;box-shadow:0 2px 8px rgba(255,143,0,.2)}
+.wip-badge .wip-icon{font-size:13px;line-height:1;animation:wip-wobble 2.2s ease-in-out infinite;transform-origin:60% 90%}
+@keyframes wip-wobble{0%,88%,100%{transform:rotate(0)}92%{transform:rotate(-18deg)}96%{transform:rotate(14deg)}}
+.wip-badge.pos-left{top:11px;left:12px}
+.wip-badge.pos-center{top:11px;left:50%;transform:translateX(-50%)}
+/* Page 1 vertical rhythm */
+.intro-p1{display:flex;flex-direction:column;gap:22px;padding-top:6px}
+.intro-p1>*{margin:0!important}
+.intro-p1 .intro-headline{padding:8px 0 0}
+</style>
+</head>
+<body>
+<div id="brand-mark" class="brand-mark">Fresh Eyes</div>
+<div id="wip-badge" class="wip-badge pos-left"><span class="wip-icon">🚧</span>Work in progress</div>
+<div class="view-toggle" onclick="toggleView()">Desktop ↔ Mobile</div>
+<div class="ctr" id="app"></div>
+<div class="tracker" id="tracker"></div>
+<div id="acnt" class="action-float" onclick="state.screen='results';render()"></div>
+<script>
+var sections=[
+{id:'s1',num:'Step 1 of 4',title:'Self-Checkout (SCO)',desc:'Go stand at the SCO zone. Watch what happens there for 5 minutes.',prompt:'Before we start, what frustrates you most about checkout right now?',challenge:'Stand inside or beside the SCO area. Watch customers arrive, use machines, and leave. What slows them down?',img:'',symptoms:[
+{id:'sym2',faq:"Customers wait for attendant instead of picking a free machine",more:["People stand at the entrance and wait","Nobody moves to a free machine on their own","Attendant spends half their time just pointing"],observe:"When a machine frees up, watch the next person in queue. Do they move on their own, or wait?",branches:[
+{id:'b3',text:"They wait for the attendant to tell them which machine",why:"They are not being difficult. They really do not know if they can just walk up to any machine.",deeper:[
+{id:'b3a',tier:'quick',text:"Nothing tells them it is okay to just go to any free machine",response:"Customers are shy to do things without someone saying okay. How can we get them to move to a SCO themselves?",solutions:["What would give them permission to move without waiting? A sign? A light?","Could a sign at the queue entrance say 'See a free machine? Just walk up to it.'","Does your RA remember to call customers in when they are not busy fixing something? What would help them remember?","If you have 2 RAs during peak, could one focus on guiding customers in while the other handles machine problems?"]}
+]},
+{id:'b4',text:"Customers are not given clear direction on where to go",why:"People stop and wait when they do not know what to do next. They need a clear instruction, not more choices.",deeper:[
+{id:'b4a',tier:'quick',text:"Customers cannot tell which machines are free from the queue",response:"Machines are numbered, but can customers actually see which ones are available from where they stand? The area may be too crowded to see the lights.",solutions:["Stand in the queue yourself. Can you see the green lights that show which machines are free?","Would a sign reminding customers to 'look up at the lights' help them move on their own?","Could floor lines or arrows prompt people to move forward when a machine is free?"]},
+{id:'b4b',tier:'esc',text:"The SCO area feels cramped and cluttered",response:"Before thinking about changing the layout, is there anything we can shift or clear up to make the area less cramped?",solutions:["Walk into the SCO area. What objects are taking up space that could be moved? For example, can the produce tagging machine be placed somewhere more convenient?","Is there anything blocking the path between the queue and the machines that does not need to be there?"]}
+]}
+]},
+{id:'sym3',faq:"SCO queue builds up and does not move",more:["Machine error and nobody comes to fix it","Customer needs help but attendant is busy","Card users stuck behind cash users","One person blocks the machine for 5 minutes while queue builds"],observe:"Watch the SCO queue for a few minutes. When it stops moving, what caused it? Is it a machine problem, a people problem, or a queue design problem?",branches:[
+{id:'b25',text:"Card-paying customers are stuck behind cash-paying customers",why:"If card users are waiting in line while card machines sit empty, the queue is slower than it needs to be. Card users could skip ahead if they knew.",deeper:[
+{id:'b25a',tier:'quick',text:"Nothing in the space tells card users they can go straight to a card machine",response:"The queue looks like one line, so card users assume they must wait. They need something that catches their eye before they join the back.",solutions:["Could floor stickers with a card icon and arrow show card users a separate path to card machines?","What about a small overhead hanging sign (not at counter level) that says 'Card only? Skip ahead to machines 1-4'?","What would work best in your store's layout? Think about what catches people's eyes before they join the queue."]},
+{id:'b25b',tier:'team',text:"Attendant forgets to call 'any card payers?' when they are busy helping someone",response:"It is hard for RAs to remember to call customers when they are in the middle of helping someone else. But even a quick shout works. Customers pass it down the line themselves.",solutions:["Can we train RAs to call 'any card payers can come forward' as a habit, even while helping another customer? Just a quick shout, no need to stop what they are doing.","Once one customer hears it, they often pass it down. The RA just needs to start it."]}
+]},
+{id:'b5',text:"The attendant is already helping someone else and the queue is stuck",why:"One person at SCO means one problem at a time. The second problem waits, and so does everyone behind them.",deeper:[
+{id:'b5a',tier:'team',text:"Only one person is deployed at SCO",response:"One person cannot solve two problems at once. During peak with 2 attendants, can one stay at the front keeping the queue moving while the other fixes issues? If you only have 1 attendant, what is their priority?",solutions:["During peak with 2 SCO attendants, could one stay facing the queue while the other handles machine issues?","When your solo attendant is stuck fixing a machine, is there a quick signal (a button, a call) to get CC over for 30 seconds?"]}
+]},
+{id:'b6',text:"The same type of error keeps happening on the machines",why:"If the same problem repeats, fixing it each time is not the answer. You need to fix it once so it stops coming back.",deeper:[
+{id:'b6a',tier:'quick',text:"It is usually the same type of jam. Produce, payment, or verification.",response:"If it is predictable, you can prevent it. Find out what jams your machines most, then fix it at the source.",solutions:["Ask your team today: what is the #1 thing that jams SCO? Write it down.","Could a FAQ card at each machine show customers what SCO accepts and what it does not? (Payment types, voucher types, produce codes.) This stops the most common errors before they happen."]},
+{id:'b6b',tier:'esc',text:"The machines or software could be better but nobody has suggested it",response:"BMs see problems every day that HQ may not know about. If the machine or software could be improved, there is a way to suggest it. Your feedback helps all stores.",solutions:["Is there a feature your machines are missing that would help customers? (e.g. Chinese language support, simpler produce search, clearer payment screen.) Write it down.","Does your store have a way to submit improvement suggestions to HQ? If yes, what is one thing you would suggest this week?"]}
+]}
+]},
+{id:'sym4',faq:"SCO queue looks long even when it is moving fast",more:["Customers complain about the queue but it clears quickly","People walk away when they see the line","The queue spills into the walking area and scares people off to RCO"],observe:"Count how many people are in the SCO queue vs how long it looks. Time how fast it actually moves. Watch if people walk past to RCO instead.",img:"IMG_1147.jpg",imgCaption:"Queue spilling into main aisle. Looks longer than it is.",branches:[
+{id:'b7',text:"The queue spills out and looks messy",why:"When the queue has no shape, it looks worse than it is. People passing by think 'that is too long' and go to RCO instead.",deeper:[
+{id:'b7a',tier:'quick',text:"People do not follow floor stickers. The queue forms based on where the first person stands.",response:"Floor stickers tell people where to stand, but nobody follows them. The queue forms wherever the first person decides to stand, and everyone else follows. You cannot change this with more stickers. You need something physical that makes the choice for them.",solutions:["What physical object could force the queue into a shape? A rope barrier, a trolley rail, a shelf repositioned?","The queue will always follow the first person. Can you place something that forces the first person to stand in the right spot?","Could you set up a temporary barrier before peak and remove it after? Even a rope or cart in the right place shapes the whole queue."]},
+{id:'b7b',tier:'esc',text:"The physical space is too small for peak volume",response:"If the area truly cannot hold peak queues, that is a layout issue to raise. But first check: is it the space, or the shape? Often the same people fit fine in a different layout.",solutions:["Is it really the space, or the shape? Could a different queue path fit the same people in less visible area?","Try rearranging with what you have first. If still too small after that, photo it during peak and flag for support with evidence."]}
+]},
+{id:'b8',text:"Customers see the queue and decide not to join",why:"They decided based on how it looks, not how fast it moves. So they go to RCO instead, even though SCO would have been faster.",deeper:[
+{id:'b8a',tier:'quick',text:"People do not know how long they will wait. They want certainty.",response:"It is not about the actual wait time. It is about certainty. People will wait 5 minutes if they KNOW it is 5 minutes. But if they cannot tell, they assume the worst and leave.",solutions:["What would give customers certainty? Even 'about 3 minutes from here' on a sign at the back of the queue helps.","Could your SCO attendant call out a quick estimate during peak? 'About 2 minutes from here' is enough.","If you cannot give exact times, what else gives certainty? Visible movement. Could anything make the queue LOOK like it is moving faster?"]},
+{id:'b8b',tier:'team',text:"Nobody redirects them to SCO when it is actually faster",response:"When SCO queue looks long but is actually moving fast, or when machines are free, customers need someone to tell them. CC is the best person for this, because they can see both queues.",solutions:["When CC is on the floor during peak, could their default position be near the queue split point? From there they can see both SCO and RCO and direct people.","CC does not need to stand there the whole time. Even walking past the RCO queue once every few minutes and saying 'SCO is faster right now, no queue' moves people.","What about when CC is not free? Is there a physical sign or setup that does the same job? Something customers can see from the RCO queue that shows SCO status?"]}
+]}
+]}
+]},
+{id:'s2',num:'Step 2 of 4',title:'Regular Checkout (RCO)',desc:'Go stand near the RCO lanes. Watch customers in the queue and at the counter.',prompt:'What do customers complain about most at the RCO lanes?',challenge:'Stand where you can see the RCO queue and cashiers. Watch for 5 minutes. Where does frustration start?',symptoms:[
+{id:'sym5',faq:"Customers get frustrated even when the queue is normal",more:["People sigh or check their phone aggressively","They complain to each other about the wait","Mood turns negative before it should","Queue is moving but people still look annoyed"],observe:"Watch customers in the RCO queue. When does the mood shift? Is it about how long they wait, or how the wait feels?",branches:[
+{id:'b9',text:"They are waiting but nothing shows anyone cares",why:"At RCO, you stare at the back of someone's head or at the ceiling. Nothing tells you that you are getting closer. The wait feels dead.",deeper:[
+{id:'b9a',tier:'quick',text:"The waiting feels dead. Nothing in the space helps.",response:"Your cashiers are busy serving. They cannot look up at the queue. So the environment has to do the job. Right now, there is nothing in the space that makes waiting feel shorter or tells customers they are almost there.",solutions:["Stand in the RCO queue for 2 minutes yourself. What do you see? What do you hear? Is there anything that makes the wait feel okay, or is it just dead air?","What would give customers a sense of progress? Could something at the halfway point say 'Almost there'?","What else could break up the dead feeling? Anything that tells them they are moving forward, even slowly."]},
+{id:'b9b',tier:'team',type:'opportunity',text:"Staff seem unfriendly but they are actually just being careful",response:"Your team was told not to chat with customers for too long. So they play it safe and say almost nothing. But at RCO, you are face-to-face with a person. A cashier who says nothing feels cold. A cashier who says one small thing feels warm. During quieter moments, that one small thing is what makes a customer feel welcomed. That is service excellence.",solutions:["What is one small thing a cashier could say that takes less than 3 seconds? 'Have a good evening.' Even just a smile and eye contact when handing over the receipt.","During quiet periods, could your best cashier try one personal comment per customer for a shift? See if anyone notices."]}
+]},
+{id:'b10',text:"The lane keeps stopping and nobody tells them why",why:"At RCO, when a lane freezes, everyone behind can see it happening but nobody explains. At SCO a jam is visible. At RCO it just looks like the cashier stopped working.",deeper:[
+{id:'b10a',tier:'team',text:"A customer left mid-transaction and the lane is frozen",response:"The customer ran back to grab something. The lane is stuck. Everyone behind is just waiting. They do not know if it will be 10 seconds or 5 minutes. The cashier knows but says nothing.",solutions:["What could the cashier say to the queue? Even 'Just a moment, customer is coming back' tells people what is happening.","How long should the cashier wait before voiding and moving to the next person? Is there a rule for this? If not, what would be a fair cutoff?","Could the cashier start the next person's items while waiting? Or does the system not allow this?"]},
+{id:'b10b',tier:'team',text:"Vouchers or overrides force the lane to close and customers get redirected",response:"The customer needs something that requires closing the lane. Now the people behind them have to move to another queue. Nobody told them this would happen. They feel like they wasted their time.",solutions:["When this happens, what does the cashier say to the people behind? If nothing, could a simple line help? 'Sorry, this lane needs to close for a moment. Lane 3 is open.'","Could the cashier call CC before closing, so CC can direct the queue? What signal do they use?","How often does this happen per shift? If it is frequent, is there a faster way to handle vouchers that does not require closing the lane?"]}
+]}
+]},
+{id:'sym6',faq:"Same questions slow down the cashier every shift",more:["Cashier calls CC for the same questions every day","Common questions about promotions, returns, payment take too long","Customer waits while staff check with each other"],observe:"For one hour, count how many times a cashier asks another team member a question. What are they asking about?",branches:[
+{id:'b11',text:"The same few questions come up every shift",why:"Same questions every day means the answers are not accessible. A simple reference solves this.",deeper:[
+{id:'b11a',tier:'quick',text:"Cashiers do not have the information at hand",response:"If the same questions repeat, write the answers down once. A small FAQ card at each register saves minutes every shift.",solutions:["Make a FAQ card: top 5 questions and answers. Laminate it. Put at each register.","Update it weekly with new promos or policy changes. Take 5 minutes, saves hours."]},
+{id:'b11b',tier:'team',text:"Only certain people know the answers. Knowledge is not shared.",response:"If answers live in one person's head, that person becomes the one everyone waits for. Sharing the knowledge frees everyone.",solutions:["Ask the most-asked-person: 'What do people always ask you?' Write those answers down.","Brief the team at shift start: 'Today's promos are X. Returns policy is Y. Any questions?'"]}
+]},
+{id:'b12',text:"Problems need someone with authority. Cashier cannot solve alone.",why:"If every issue gets pushed up, the system depends on one person being available. That does not work during peak.",deeper:[
+{id:'b12a',tier:'team',text:"Team members are not allowed to make small decisions on their own",response:"Most issues do not need CC. They need someone who is allowed to say yes. At some stores, staff already open a second lane on their own without waiting for CC. What decisions could your team own?",solutions:["Identify the top 3 reasons cashier calls CC. For each: can a team leader handle it instead?","Give team a simple rule: 'If under $10, you can resolve it. Over $10, call CC.'","Your staff might already be making good calls on their own. Ask them: what have you handled without CC recently?"]}
+]}
+]}
+]},
+{id:'s3',num:'Step 3 of 4',title:'Deciding Between',desc:'Step back to where customers first see both SCO and RCO. Watch how they choose.',prompt:'What makes customers pick one over the other? Is it clear which option is better for them?',challenge:'Stand at the point where customers can see both SCO and RCO. Watch 5 people decide. What do they look at?',symptoms:[
+{id:'sym7',faq:"Customers go to RCO out of habit. They do not really choose.",more:["Same customers always go to the same lane","People walk past SCO without looking","Attendant calls people over but few come","Queue at RCO grows while SCO sits empty"],observe:"Watch 5 customers approach checkout. How many actually look at both options before deciding? How many just walk straight to what they always do?",branches:[
+{id:'b13',text:"They have reasons to prefer RCO and do not see why they should change",why:"Some want the service. Some think RCO is faster. Some are not comfortable with machines. Each reason needs a different response.",deeper:[
+{id:'b13a',tier:'team',text:"They want the personal service of a cashier",response:"Fair enough. Not everyone needs to use SCO. But some of these customers might try SCO if someone showed them how easy it is. Especially during quieter moments.",solutions:["Which customers seem open but unsure? What would it take for CC to walk one person through SCO during a quiet period?","Could CC politely offer: 'Want me to show you how quick SCO is? I will help you through it.'"]},
+{id:'b13b',tier:'quick',text:"They think RCO is faster, even when SCO has no queue",response:"This is often just a feeling, not reality. They have never timed it. If they could see the difference, some would switch.",solutions:["From where customers choose, can they clearly see that SCO has no queue right now?","What would tell them 'SCO is faster right now'? A sign that staff flip on during quiet SCO periods?"]},
+{id:'b13c',tier:'team',text:"They believe certain vouchers or payments do not work at SCO",response:"This used to be true for older SCO machines. If your store has newer machines that accept them, customers need to know. They will not check on their own.",solutions:["Does your store have SCO machines that accept certain vouchers? If yes, could CC remind people in the RCO queue?","Could a sign near the RCO queue say 'Did you know? SCO now accepts more voucher types.' so customers see it while waiting?"]},
+{id:'b13d',tier:'quick',type:'opportunity',text:"During quieter periods, SCO is free and customers are relaxed",response:"When the store is not busy, this is your chance to give great service. Instead of just directing traffic, CC can teach a customer how to use SCO. They learn something new, feel taken care of, and next time they might go to SCO on their own. That is a win for the customer and a win for peak hour.",solutions:["Next quiet period, could CC approach one hesitant customer and say 'Let me show you how quick this is. I will stand right here with you.'?","If one customer learns SCO today, that is one less person in the RCO queue tomorrow during peak. Who is your best candidate today?"]}
+]},
+{id:'b14',text:"Nothing breaks their routine before they commit to a queue",why:"Habits are strong. By the time they reach the queue, they have already decided. The nudge needs to come earlier.",deeper:[
+{id:'b14a',tier:'quick',text:"No sign or floor marking catches their attention at the decision point",response:"There is a spot where customers split between SCO and RCO. Right now, nothing there tells them to think twice.",solutions:["Where exactly do customers split between SCO and RCO? Could a floor sign there say 'SCO open, no queue'?","What would make a regular RCO customer pause for one second and consider SCO today?"]},
+{id:'b14b',tier:'team',text:"Staff only suggest SCO after customers already joined the RCO queue",response:"By then they have committed. The nudge needs to happen BEFORE they join. CC standing at the split point (when free) is better than calling people out of a queue they already joined.",solutions:["When CC is on the floor, where do they stand? Is it before or after the decision point?","What guides customers to the right option when CC is not there? Is there any physical nudge?"]}
+]}
+]},
+{id:'sym8',faq:"Customers cannot tell which option is better for them right now",more:["People walk back and forth between SCO and RCO","They ask staff which queue is shorter","SCO looks busy from outside even when machines are free"],observe:"From the decision point, can YOU tell which option is faster right now? If you cannot, neither can they.",branches:[
+{id:'b15',text:"There is no information to help them compare the two options",why:"Without information, people guess. And most people guess wrong. They just pick what they always pick.",deeper:[
+{id:'b15a',tier:'quick',text:"No sign tells them which is faster right now",response:"Real-time information changes choices. Even a rough comparison helps people choose better.",solutions:["From where customers decide, what would tell them which option is faster right now?","Could a sign say 'SCO: no queue' or 'RCO: about 3 min wait' that staff update a few times during peak?"]},
+{id:'b15b',tier:'quick',text:"SCO area looks busy from outside even when machines are free",response:"If the SCO area looks crowded, customers will not walk in. The area might just look full because of how people are standing, even if machines are open.",solutions:["Stand where customers stand and look at SCO. Does it look like there are free machines, or does it look full?","What is making the SCO area look more crowded than it actually is? People standing around? Trolleys blocking the view?"]}
+]}
+]},
+{id:'sym9',faq:"Queue area feels chaotic during peak. People do not know where to go.",more:["People do not know where the queue starts or ends","Customers cut in without realising","Multiple queues form and merge confusingly"],observe:"During peak, watch for 3 minutes. Is there one clear queue or multiple confused ones? Do people know which queue is for what?",branches:[
+{id:'b17',text:"People form multiple queues because there is no clear path",why:"Without clear boundaries, people make their own rules. Multiple queues mean conflict and frustration.",deeper:[
+{id:'b17a',tier:'quick',text:"No floor markings or barriers to guide the queue shape",response:"People follow structure when it exists. Without it, they make their own rules, and that means conflict.",solutions:["What would tell people 'the queue starts here and goes this way'?","Could you set up a rope barrier or tape before peak starts, then remove it after? Even 30 minutes of structure during the rush helps.","Could you create order with what you already have? Tape, a sign, a rope?"]},
+{id:'b17b',tier:'team',text:"The queue gets chaotic only during peak, not other times",response:"If it only gets chaotic during peak, the fix might be temporary. Set up structure before peak, remove after. It does not have to be permanent.",solutions:["Could you set up barriers 10 minutes before peak starts as part of a routine? Who would do it?","When CC is free, is the queue entrance the best spot for them to stand? What physical fix works when CC is not there?"]}
+]},
+{id:'b18',text:"Customers try to queue directly at a specific machine or lane",why:"They think each machine has its own queue. They do not realise it is one shared queue for all SCO machines.",deeper:[
+{id:'b18a',tier:'quick',text:"Nothing tells them it is one shared queue",response:"This is a design problem, not a customer problem. If the system is not obvious, tell them clearly.",solutions:["Is it obvious to a first-time customer that this is one queue for all machines?","What in the physical space might make them think each machine has its own queue?"]},
+{id:'b18b',tier:'team',text:"Staff sometimes send people to specific machines, which confuses others",response:"If attendant says 'go to machine 5', others think 'I need to wait to be called.' Consistency matters.",solutions:["What phrase could the attendant use that is consistent every time? 'Next person, any green machine.'","Does directing to cash-only machines confuse people about the other machines?"]}
+]}
+]}
+]},
+{id:'s4',num:'Step 4 of 4',title:'Running the Floor',desc:'Step back and think about how your team manages the checkout area as a whole.',prompt:'What keeps your team from being where they need to be, when they need to be there?',challenge:'Think about last peak hour. Where was CC? Who handled problems? What fell through the cracks?',symptoms:[
+{id:'sym10',faq:"CC is not on the floor when needed most",more:["Customers ask for CC but they are in the back office","Problems pile up because CC is doing admin","By the time CC comes, 3 more problems have started"],observe:"During peak hour, where is CC? Time how long they are on the floor vs off the floor.",branches:[
+{id:'b19',text:"CC is doing admin tasks during peak",why:"Admin feels urgent, but the floor is where customers are. Every minute off the floor during peak is a minute problems grow.",deeper:[
+{id:'b19a',tier:'team',text:"Admin tasks feel urgent and cannot wait",response:"Some admin really cannot wait. But many can. The question is: which ones can move to off-peak?",solutions:["List what CC does during peak. Which of those MUST happen during peak vs can wait 2 hours?","What if CC tried one week on the floor during peak. What would change?"]},
+{id:'b19b',tier:'team',text:"CC does not realise how much they are needed on floor",response:"CC is often pulled in many directions. Making the floor-time expectation explicit helps.",solutions:["Does CC know what happens on the floor when they are away? Have they seen it?","What if you tracked: problems when CC is on floor vs off floor for one day?"]}
+]},
+{id:'b20',text:"CC is on the floor but keeps getting pulled away",why:"If CC is the only one who can solve problems, they become the one everyone waits for. Can we share some of that authority?",deeper:[
+{id:'b20a',tier:'team',text:"Only CC can handle voids, overrides, or complaints",response:"If every issue needs CC, CC will always be pulled away. Can team members handle the common ones?",solutions:["What are the top 3 things that pull CC away? Which of those could a trained team member handle?","What would need to change for one other person to handle the most common override?"]},
+{id:'b20b',tier:'team',text:"CC is doing things that others could do if trained",response:"Not everything needs CC's authority. Some tasks became CC's habit, not CC's responsibility.",solutions:["If CC wrote down every interruption for one shift, what pattern would you see?","Which of those interruptions are truly 'CC only' vs just 'always been CC'?"]}
+]}
+]},
+{id:'sym11',faq:"After a problem clears, the queue does not recover",more:["Machines free up but nobody moves to them","Customers still standing in old queue shape","People who joined during the jam do not know it is over"],observe:"After a jam resolves, watch for 30 seconds. Does the queue immediately flow again, or stay stuck?",branches:[
+{id:'b21',text:"Nobody announces that machines are free again",why:"Customers are still waiting. They will not start moving again unless someone tells them it is clear.",deeper:[
+{id:'b21a',tier:'team',text:"Attendant fixes the problem but does not update the queue",response:"Fixing the problem is half the job. The other half: tell people it is done. Otherwise the queue stays stuck.",solutions:["After your attendant fixes a jam, what do they do next? Turn to the queue, or stay at the machine?","What if 'problem solved = announce it' became a habit? What would that sound like here?"]},
+{id:'b21b',tier:'team',text:"RCO queue does not know SCO is free again",response:"They joined RCO because SCO was jammed. Now SCO is free but they do not know.",solutions:["After a jam clears, could the SCO attendant call out towards the RCO queue from the SCO entrance? Is that close enough in your store?","Could a simple sign near the RCO queue (e.g. 'SCO open') be flipped on after a jam clears? What low-effort fix works here?"]}
+]},
+{id:'b22',text:"Frustrated customers take it out on staff after the jam",why:"They arrived at the worst moment and think this is your normal. Nobody managed their expectations.",deeper:[
+{id:'b22a',tier:'team',text:"Nobody told them what happened or that it is fixed now",response:"A brief explanation calms people down. They just want to know someone is aware and it is being handled.",solutions:["During a jam, could the SCO attendant call out to the queue 'Working on it, 2 more minutes' from where they stand?","When CC is free and nearby, could they briefly acknowledge the queue? What about when CC is not around?"]},
+{id:'b22b',tier:'team',text:"Staff deal with angry customers alone. No backup.",response:"When people feel ignored during a bad experience, they get louder. Early acknowledgment prevents things getting worse.",solutions:["Does your team know they can call CC for help when a customer is upset? Is that signal agreed?","Where is CC during peak? Close enough to step in within 10 seconds when called?"]}
+]}
+]},
+{id:'sym12',faq:"Nobody is in the right place at the right time during peak",more:["Team reacts to problems instead of preventing them","Everyone is busy but nobody is where customers need them","Roles are unclear. Who does what when it gets busy?"],observe:"During peak, map where each team member is. Is anyone positioned to PREVENT problems, or is everyone fixing them?",branches:[
+{id:'b23',text:"No clear roles during peak. Everyone does a bit of everything.",why:"Without clear roles, people default to reacting. Prevention needs someone specifically assigned to it.",deeper:[
+{id:'b23a',tier:'team',text:"There is no peak-hour plan. People just do what seems urgent.",response:"A simple plan, even just for the first 30 minutes of peak, changes everything. Who is where, doing what.",solutions:["If you could assign just 3 roles for peak, what would they be and who gets them?","What if you tried a simple plan for one week, just the first 30 minutes of peak?"]},
+{id:'b23b',tier:'team',text:"The plan exists but nobody follows it when it gets busy",response:"Plans break under pressure unless they are simple and practiced. If it is too complicated, simplify.",solutions:["How many roles does your current peak plan have? If more than 3, what can you cut?","Does the team know the plan before they start, or only when problems hit?"]}
+]},
+{id:'b24',text:"Team is always reacting. Nobody prevents problems before they start.",why:"Prevention is invisible work. Nobody notices when problems do NOT happen. So people prioritise visible fixes.",deeper:[
+{id:'b24a',tier:'team',text:"There is no 'prevention' role. Only 'fix it' roles.",response:"If everyone's job is to fix problems, nobody's job is to stop them starting. Can your CC be the prevention role when they are on the floor? And can your environment prevent problems when CC is not there?",solutions:["When CC is free, what would it look like if their main job was: be visible at the queue split, make eye contact, guide flow?","What physical fixes (signs, barriers, floor markings) would prevent problems even when nobody is watching?"]},
+{id:'b24b',tier:'team',text:"Staff do not realise that being visible prevents problems",response:"When a team member is visibly present, customers behave differently. They self-sort, stay calmer, ask before getting angry. CC is your best person for this, when they are on the floor.",solutions:["Next time CC is on the floor during peak, ask them to just stand visibly at the front for 10 minutes. What changes?","For times when CC is busy, what physical setup (signs, barriers, clear paths) would give customers the same calm feeling?"]}
+]}
+]}
+]}
+];
+
+var LOGO="";
+var state={screen:'intro',section:0,open:{},branch:{},deeper:{},confirmed:[],solutions:[],tried:[],notes:{},notesAdded:{},moreOpen:{},viewMode:'mobile'};
+
+function toggleView(){
+  state.viewMode=state.viewMode==='mobile'?'desktop':'mobile';
+  document.body.classList.toggle('desktop-mode',state.viewMode==='desktop');
+}
+
+var _lastScreen='';var _lastSection=-1;
+function render(){
+  var app=document.getElementById('app');
+  var screenChanged=(state.screen!==_lastScreen||state.section!==_lastSection);
+  _lastScreen=state.screen;_lastSection=state.section;
+  if(state.screen==='intro') app.innerHTML=renderIntro();
+  else if(state.screen==='intro2') app.innerHTML=renderIntro2();
+  else if(state.screen==='section') app.innerHTML=renderSection();
+  else if(state.screen==='results') app.innerHTML=renderResults();
+  else if(state.screen==='report-action') app.innerHTML=renderReportAction();
+  else if(state.screen==='report-escalation') app.innerHTML=renderReportEscalation();
+  renderTracker();
+  updateFloat();
+  var bm=document.getElementById('brand-mark');
+  var onIntro=(state.screen==='intro'||state.screen==='intro2');
+  if(bm)bm.classList.toggle('hidden',onIntro);
+  var wip=document.getElementById('wip-badge');
+  if(wip){wip.classList.toggle('pos-left',onIntro);wip.classList.toggle('pos-center',!onIntro);}
+  if(screenChanged) window.scrollTo(0,0);
+}
+
+function renderTracker(){
+  var el=document.getElementById('tracker');
+  if(state.screen==='intro'||state.screen==='intro2'){el.style.display='none';return;}
+  el.style.display='';
+  var labels=['SCO','RCO','Decide','Floor','Results'];
+  var h='<div class="tracker-inner">';
+  for(var i=0;i<4;i++){
+    var cls=i<state.section?'done':i===state.section?'act':'';
+    h+='<div class="ts '+cls+'" onclick="state.section='+i+';state.screen=\'section\';render()">';
+    h+='<div class="td">'+(i<state.section?'✓':(i+1))+'</div>';
+    h+='<div class="tl">'+labels[i]+'</div></div>';
+  }
+  var rCls=state.screen==='results'?'act':'';
+  h+='<div class="ts '+rCls+'" onclick="state.screen=\'results\';render()">';
+  h+='<div class="td">✓</div><div class="tl">Results</div></div>';
+  h+='</div>';
+  el.innerHTML=h;
+}
+
+function updateFloat(){
+  var el=document.getElementById('acnt');
+  var count=state.confirmed.length;
+  if(count>0){el.textContent=count+' issue'+(count>1?'s':'')+' added → View ideas';el.classList.add('show');}
+  else{el.classList.remove('show');}
+}
+
+function confirmItem(dpId){
+  if(state.confirmed.indexOf(dpId)===-1)state.confirmed.push(dpId);
+  render();
+}
+function unconfirmItem(dpId){
+  var idx=state.confirmed.indexOf(dpId);
+  if(idx!==-1)state.confirmed.splice(idx,1);
+  render();
+}
+
+function renderIntro(){
+  var h='<div class="fade intro-p1">';
+  // Logo + brand name
+  h+='<div style="text-align:center;padding-top:18px"><p style="font-size:12px;font-weight:700;color:var(--fp-blue);letter-spacing:.5px;margin-top:6px;text-transform:uppercase">Fresh Eyes</p></div>';
+  // Headline
+  h+='<div class="intro-headline">';
+  h+='<h1>Find the one thing<br>to fix this week.</h1>';
+  h+='</div>';
+  // Emotional hook
+  h+='<div class="intro-hook">';
+  h+='<div class="hook-q">BMs always know why customers are unhappy. But&hellip;</div>';
+  h+='<div class="hook-a"><em>"Everyday got so many fires to fight, where got time to think about how to fix?"</em></div>';
+  h+='</div>';
+  // Time-saver line
+  h+='<p style="font-size:13.5px;color:var(--fp-mid);line-height:1.5;text-align:center;margin:12px 4px">This tool saves you time.<br>Just 15 minutes and you know what BMs everywhere have seen and tried.</p>';
+  // Collective brain
+  h+='<div style="background:#fff;border:1.5px solid var(--fp-blue);border-radius:10px;padding:14px 16px;margin:10px 0;text-align:center">';
+  h+='<p style="font-size:14px;font-weight:700;color:var(--fp-blue);margin-bottom:4px">One brain, one team.</p>';
+  h+='<p style="font-size:13px;color:var(--fp-mid);line-height:1.5">Every idea inside came from a real store and really worked. The more BMs use it, the smarter it gets.</p>';
+  h+='</div>';
+  // CTA -> page 2
+  h+='<button class="btn bp" onclick="state.screen=\'intro2\';render()">See how it works →</button>';
+  h+='</div>';
+  return h;
+}
+
+function renderIntro2(){
+  var h='<div class="fade">';
+  // Brand
+  h+='<div style="text-align:center;padding-top:18px"><p style="font-size:12px;font-weight:700;color:var(--fp-blue);letter-spacing:.5px;margin-top:6px;text-transform:uppercase">Fresh Eyes</p></div>';
+  // Visual path diagram
+  h+='<div class="intro-path">';
+  h+='<div class="path-title">Your walk: 4 stops</div>';
+  h+='<div class="path-stations">';
+  h+='<div class="path-node"><div class="path-dot dot-sco">1</div><div class="path-label">SCO</div></div>';
+  h+='<div class="path-connector"></div>';
+  h+='<div class="path-node"><div class="path-dot dot-rco">2</div><div class="path-label">RCO</div></div>';
+  h+='<div class="path-connector"></div>';
+  h+='<div class="path-node"><div class="path-dot dot-decide">3</div><div class="path-label">Deciding</div></div>';
+  h+='<div class="path-connector"></div>';
+  h+='<div class="path-node"><div class="path-dot dot-floor">4</div><div class="path-label">Floor</div></div>';
+  h+='</div>';
+  h+='</div>';
+  // What you walk away with
+  h+='<div style="background:#fff;border:1.5px solid var(--fp-border);border-radius:10px;padding:14px 16px;margin:12px 0">';
+  h+='<strong style="font-size:13.5px;color:var(--fp-blue)">What you walk away with</strong>';
+  h+='<p style="margin:5px 0 8px;font-size:12.5px;color:var(--fp-mid);line-height:1.5">You have seen all these before. This just helps you remember them and put them in one list for you.</p>';
+  h+='<ul class="takeaway-list">';
+  h+='<li>One short list of the problems you spotted</li>';
+  h+='<li>Suggested fixes for each problem</li>';
+  h+='<li>Quick wins, team topics, and things to raise with your manager</li>';
+  h+='<li>Ready to print and act on today</li>';
+  h+='</ul>';
+  h+='</div>';
+  // How to use it
+  h+='<div class="howto">';
+  h+='<div class="howto-title">How to use it</div>';
+  h+='<ol>';
+  h+='<li>Walk to each <strong>checkout zone</strong> when the tool tells you to.</li>';
+  h+='<li>Read the task. <strong>Watch</strong> for a few minutes.</li>';
+  h+='<li>Tap the <strong>sign you are seeing</strong> from the list.</li>';
+  h+='<li>Tap <strong>what you noticed</strong>, then what you think is causing it.</li>';
+  h+='<li>Read the idea. Tap <strong>+ Add to my list</strong> if it fits your store.</li>';
+  h+='<li>See something not listed? <strong>Type it</strong> in the box.</li>';
+  h+='<li>Do all 4 stops, then tap <strong>See my ideas</strong> to get your list.</li>';
+  h+='</ol>';
+  h+='</div>';
+  // CTA
+  h+='<button class="btn bp" onclick="state.screen=\'section\';state.section=0;render()">Start my walk</button>';
+  h+='<button class="btn bo" style="margin-top:8px" onclick="state.screen=\'intro\';render()">← Back</button>';
+  h+='</div>';
+  return h;
+}
+
+function renderSection(){
+  var sec=sections[state.section];
+  var h='<div class="fade">';
+  h+='<div class="sh"><div class="sn">'+sec.num+'</div><h2>'+sec.title+'</h2></div>';
+  if(sec.challenge){h+='<div class="challenge"><div class="ch-label">Your task</div><p>'+sec.challenge+'</p></div>';}
+  h+='<p style="font-size:12.5px;color:#999;margin:12px 0 4px;font-weight:600;text-transform:uppercase;letter-spacing:.3px">Which of these are you seeing?</p>';
+  for(var i=0;i<sec.symptoms.length;i++){
+    h+=renderSymptom(sec.symptoms[i]);
+  }
+  h+='<div style="display:flex;justify-content:space-between;margin-top:14px;gap:8px">';
+  if(state.section>0) h+='<button class="btn bo btn-inline" onclick="state.section--;render()">← Back</button>';
+  else h+='<button class="btn bo btn-inline" onclick="state.screen=\'intro2\';render()">← Back</button>';
+  if(state.section<sections.length-1) h+='<button class="btn bp btn-inline" onclick="state.section++;render()">Next section →</button>';
+  else h+='<button class="btn bg btn-inline" onclick="state.screen=\'results\';render()">See my ideas →</button>';
+  h+='</div></div>';
+  return h;
+}
+
+function renderSymptom(sym){
+  var isOpen=state.open[sym.id];
+  var h='<div class="sym-card'+(isOpen?' open':'')+'">';
+  h+='<div class="sym-hd" onclick="toggleSym(\''+sym.id+'\')"><span class="sym-faq">'+sym.faq+'</span><span class="arr">▶</span></div>';
+  if(isOpen){
+    h+='<div class="sym-bd">';
+    if(sym.more&&sym.more.length>0){
+      var moreVis=state.moreOpen[sym.id];
+      h+='<div class="more-signs"><span class="more-signs-btn" onclick="event.stopPropagation();toggleMore(\''+sym.id+'\')">'+(moreVis?'▾':'▸')+' Examples</span>';
+      if(moreVis){h+='<ul>';for(var m=0;m<sym.more.length;m++)h+='<li>'+sym.more[m]+'</li>';h+='</ul>';}
+      h+='</div>';
+    }
+    if(sym.img){h+='<div class="img-box"><img src="'+sym.img+'" alt="" onerror="this.parentElement.style.display=\'none\'"></div>';if(sym.imgCaption)h+='<p class="img-cap">'+sym.imgCaption+'</p>';}
+    if(sym.observe){h+='<div class="obs-box"><div class="obs-label">Go and observe</div><p>'+sym.observe+'</p></div>';}
+    h+='<div class="layer-label">What did you notice?</div>';
+    for(var b=0;b<sym.branches.length;b++){
+      var br=sym.branches[b];
+      var bSel=state.branch[sym.id]===br.id;
+      h+='<div class="opt'+(bSel?' selected':'')+'" onclick="event.stopPropagation();selectBranch(\''+sym.id+'\',\''+br.id+'\')">'+br.text+'</div>';
+      if(bSel){
+        if(br.deeper&&br.deeper.length>0){
+          h+='<div class="deeper-zone">';
+          h+='<div class="layer-label-d">What do you think is causing it?</div>';
+          for(var d=0;d<br.deeper.length;d++){
+            var dp=br.deeper[d];
+            var dSel=state.deeper[br.id]===dp.id;
+            var oppClass=dp.type==='opportunity'?' opp-hint':'';
+            h+='<div class="opt-d'+(dSel?' selected':'')+oppClass+'" onclick="event.stopPropagation();selectDeeper(\''+br.id+'\',\''+dp.id+'\')">'+(dp.type==='opportunity'?'💡 ':'')+dp.text+'</div>';
+            if(dSel){
+              // Show response box (opportunity style if flagged)
+              if(dp.type==='opportunity'){
+                h+='<div class="opportunity-box"><div class="opportunity-label"><span class="opp-icon">💡</span> Opportunity</div><p>'+dp.response+'</p></div>';
+              } else {
+                h+='<div class="response-box"><p>'+dp.response+'</p></div>';
+              }
+              // Confirm button to add to list
+              var isConfirmed=state.confirmed.indexOf(dp.id)!==-1;
+              if(isConfirmed){
+                h+='<div class="noted-badge"><span class="noted-icon">✓</span> Added to your list</div>';
+                h+='<button class="add-btn added" onclick="event.stopPropagation();unconfirmItem(\''+dp.id+'\')">Remove from list</button>';
+              } else {
+                h+='<button class="add-btn" onclick="event.stopPropagation();confirmItem(\''+dp.id+'\')">+ Add to my list</button>';
+              }
+            }
+          }
+          h+='</div>';
+        }
+      }
+    }
+    var noteKey=sym.id;
+    var noteVal=state.notes[noteKey]||'';
+    var noteAdded=state.notesAdded[noteKey];
+    h+='<div class="free-text-box"><label>Noticed something else not listed above? Write it here.</label>';
+    h+='<textarea oninput="saveNote(\''+noteKey+'\',this.value)" onclick="event.stopPropagation()">'+noteVal+'</textarea>';
+    if(noteAdded){
+      h+='<div class="noted-badge"><span class="noted-icon">✓</span> Added to your list</div>';
+      h+='<button class="add-btn added" onclick="event.stopPropagation();removeNote(\''+noteKey+'\')">Remove from list</button>';
+    } else {
+      h+='<button class="add-btn" onclick="event.stopPropagation();addNote(\''+noteKey+'\')">+ Add to my list</button>';
+    }
+    h+='</div>';
+    h+='</div>';
+  }
+  h+='</div>';
+  return h;
+}
+
+function tierLabel(t){return t==='quick'?'Quick win':t==='team'?'Team discussion':t==='esc'?'Suggest up':'';}
+
+function toggleSym(id){state.open[id]=!state.open[id];render();}
+function toggleMore(id){state.moreOpen[id]=!state.moreOpen[id];render();}
+function selectBranch(symId,brId){state.branch[symId]=state.branch[symId]===brId?null:brId;render();}
+function selectDeeper(brId,dpId){state.deeper[brId]=state.deeper[brId]===dpId?null:dpId;render();}
+function toggleSol(solId){var idx=state.solutions.indexOf(solId);if(idx===-1)state.solutions.push(solId);else state.solutions.splice(idx,1);render();}
+function markTried(solId){
+  var ti=state.tried.indexOf(solId);
+  if(ti===-1){state.tried.push(solId);var idx=state.solutions.indexOf(solId);if(idx!==-1)state.solutions.splice(idx,1);}
+  else{state.tried.splice(ti,1);}
+  render();
+}
+function saveNote(key,val){state.notes[key]=val;}
+function addNote(key){
+  if(!state.notes[key]||!state.notes[key].trim())return;
+  state.notesAdded[key]=true;render();
+}
+function removeNote(key){delete state.notesAdded[key];render();}
+
+function getExploredProblems(){
+  // Only return confirmed items
+  var problems=[];
+  for(var i=0;i<sections.length;i++){var sec=sections[i];
+    for(var j=0;j<sec.symptoms.length;j++){var sym=sec.symptoms[j];
+      for(var b=0;b<sym.branches.length;b++){var br=sym.branches[b];
+        if(br.deeper){
+          for(var d=0;d<br.deeper.length;d++){var dp=br.deeper[d];
+            if(state.confirmed.indexOf(dp.id)!==-1){
+              problems.push({
+                section:sec.title,
+                sectionId:sec.id,
+                symptom:sym.faq,
+                noticed:br.text,
+                cause:dp.text,
+                insight:dp.response,
+                tier:dp.tier,
+                solutions:dp.solutions||[],
+                dpId:dp.id
+              });
+            }
+          }
+        }
+      }
+    }
+  }
+  return problems;
+}
+
+function getSolInfo(solId){
+  for(var i=0;i<sections.length;i++){var sec=sections[i];
+    for(var j=0;j<sec.symptoms.length;j++){var sym=sec.symptoms[j];
+      for(var b=0;b<sym.branches.length;b++){var br=sym.branches[b];
+        if(br.deeper){for(var d=0;d<br.deeper.length;d++){var dp=br.deeper[d];
+          if(dp.solutions){for(var s=0;s<dp.solutions.length;s++){
+            if(dp.id+'_s'+s===solId)return{text:dp.solutions[s],tier:dp.tier,section:sec.title,symptom:sym.faq,context:dp.response};
+          }}
+        }}
+      }
+    }
+  }
+  return null;
+}
+
+function getCollectedNotes(){
+  // Only notes the BM explicitly added, tagged with the section they came from
+  var notes=[];
+  for(var i=0;i<sections.length;i++){var sec=sections[i];
+    var tag=sec.title.replace(/\s*\(.*?\)\s*/,'').trim();
+    for(var j=0;j<sec.symptoms.length;j++){var sym=sec.symptoms[j];
+      var val=state.notes[sym.id];
+      if(state.notesAdded[sym.id]&&val&&val.trim()){
+        notes.push({text:val.trim(),section:sec.title,tag:tag});
+      }
+    }
+  }
+  return notes;
+}
+
+function renderResults(){
+  var h='<div class="fade">';
+  h+='<div class="sh"><h2>Your Ideas</h2><p>Based on what you found. Pick what to try, mark what you have already tried, and save your plan.</p></div>';
+
+  var problems=getExploredProblems();
+  var notesEarly=getCollectedNotes();
+
+  if(problems.length===0&&notesEarly.length===0){
+    h+='<div class="card"><p style="font-size:13px;color:#888;padding:8px 0">Nothing added to your list yet. Go back and explore the sections. When you find something that matches your store, tap "Add to my list".</p></div>';
+    h+='<button class="btn bo" onclick="state.screen=\'section\';render()">← Back to sections</button>';
+    h+='</div>';
+    return h;
+  }
+
+  // Group by section
+  var grouped={};
+  for(var i=0;i<problems.length;i++){
+    var p=problems[i];
+    if(!grouped[p.section])grouped[p.section]=[];
+    grouped[p.section].push(p);
+  }
+
+  // Render problem-solution cards
+  for(var sec in grouped){
+    h+='<p style="font-size:10px;font-weight:700;color:var(--fp-blue);text-transform:uppercase;letter-spacing:.4px;margin:16px 0 6px">'+sec+'</p>';
+    for(var j=0;j<grouped[sec].length;j++){
+      var prob=grouped[sec][j];
+      h+='<div class="problem-card">';
+      h+='<div class="problem-card-header">';
+      h+='<div class="pc-section">You noticed</div>';
+      h+='<div class="pc-noticed">'+prob.noticed+'</div>';
+      h+='</div>';
+      h+='<div class="problem-card-body">';
+      h+='<div class="pc-think">You think: '+prob.cause+'</div>';
+      h+='<div class="pc-insight">'+prob.insight+'</div>';
+      // Solutions with checkboxes
+      if(prob.solutions.length>0){
+        h+='<div class="sol-zone"><div class="sol-header">Ideas to try <span class="sol-tier '+prob.tier+'">'+tierLabel(prob.tier)+'</span></div>';
+        for(var s=0;s<prob.solutions.length;s++){
+          var solId=prob.dpId+'_s'+s;
+          var inList=state.solutions.indexOf(solId)!==-1;
+          var isTried=state.tried.indexOf(solId)!==-1;
+          h+='<div class="sol-item'+(inList?' added':'')+(isTried?' is-tried':'')+'">';
+          h+='<div class="sol-left">';
+          h+='<div class="sol-cb'+(inList?' checked':'')+'" onclick="event.stopPropagation();toggleSol(\''+solId+'\')"></div>';
+          h+='<span class="sol-text">'+prob.solutions[s]+'</span>';
+          h+='</div>';
+          h+='<span class="tried-btn" onclick="event.stopPropagation();markTried(\''+solId+'\')">'+(isTried?'Tried ✓':'Tried this')+'</span>';
+          h+='</div>';
+        }
+        h+='</div>';
+      }
+      h+='</div></div>';
+    }
+  }
+
+  // Notes
+  var notes=getCollectedNotes();
+  if(notes.length>0){
+    h+='<div class="notes-collected"><h4>Other issues you noted</h4><ul>';
+    for(var n=0;n<notes.length;n++)h+='<li><span class="note-tag">'+notes[n].tag+'</span>'+notes[n].text+'</li>';
+    h+='</ul></div>';
+  }
+
+  // Summary counts
+  var selCount=state.solutions.length;
+  var triedCount=state.tried.length;
+  if(selCount>0||triedCount>0){
+    h+='<div class="card" style="margin-top:14px"><p style="font-size:11px;color:var(--fp-mid)">';
+    if(selCount>0) h+='<strong style="color:var(--fp-green)">'+selCount+' action'+(selCount>1?'s':'')+' selected</strong>';
+    if(selCount>0&&triedCount>0) h+=' · ';
+    if(triedCount>0) h+='<span style="color:#aaa">'+triedCount+' already tried</span>';
+    h+='</p></div>';
+  }
+
+  // PDF buttons
+  h+='<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">';
+  h+='<button class="btn bg btn-small" onclick="state.screen=\'report-action\';render()">Save Action Plan (PDF)</button>';
+  if(hasEscalationItems()){
+    h+='<button class="btn br btn-small" onclick="state.screen=\'report-escalation\';render()">Report for Manager (PDF)</button>';
+  }
+  h+='</div>';
+
+  h+='<button class="btn bo" style="margin-top:10px" onclick="state.screen=\'section\';render()">← Back to sections</button>';
+  h+='</div>';
+  return h;
+}
+
+function hasEscalationItems(){
+  var problems=getExploredProblems();
+  for(var i=0;i<problems.length;i++){if(problems[i].tier==='esc')return true;}
+  return getCollectedNotes().length>0;
+}
+
+function renderReportAction(){
+  var h='<div class="fade">';
+  h+='<div style="text-align:center;margin-bottom:14px"><p style="font-size:9px;font-weight:700;color:var(--fp-blue);letter-spacing:.4px;margin-top:4px;text-transform:uppercase">Fresh Eyes</p><h2 style="font-size:15px;font-weight:700;color:var(--fp-blue);margin-top:4px">My Checkout Action Plan</h2></div>';
+  h+='<div class="panel"><div style="display:flex;gap:10px;flex-wrap:wrap">';
+  h+='<div style="flex:1;min-width:110px"><label style="font-size:10px;color:#999">Store</label><input style="width:100%;border:1px solid var(--fp-border);border-radius:6px;padding:6px 8px;font-size:12px" placeholder="e.g. your store"></div>';
+  h+='<div style="flex:1;min-width:110px"><label style="font-size:10px;color:#999">Name</label><input style="width:100%;border:1px solid var(--fp-border);border-radius:6px;padding:6px 8px;font-size:12px" placeholder="Your name"></div>';
+  h+='<div style="flex:1;min-width:90px"><label style="font-size:10px;color:#999">Date</label><input style="width:100%;border:1px solid var(--fp-border);border-radius:6px;padding:6px 8px;font-size:12px" value="'+new Date().toLocaleDateString('en-SG')+'"></div>';
+  h+='</div></div>';
+
+  // Get selected solutions grouped by tier
+  var quick=[],team=[],esc=[];
+  for(var i=0;i<state.solutions.length;i++){
+    var info=getSolInfo(state.solutions[i]);
+    if(!info)continue;
+    if(info.tier==='quick')quick.push(info);
+    else if(info.tier==='team')team.push(info);
+    else if(info.tier==='esc')esc.push(info);
+  }
+
+  h+=renderActionTable('Quick wins - do this week','var(--fp-green)',quick);
+  h+=renderActionTable('Discuss with team','var(--fp-blue)',team);
+  if(esc.length>0) h+=renderActionTable('Suggest to manager','var(--fp-red)',esc);
+
+  h+='<div class="panel"><p style="font-size:10px;color:#999;margin-bottom:4px;font-weight:600">Follow-up review date</p>';
+  h+='<input style="border:1px solid var(--fp-border);border-radius:6px;padding:6px 8px;font-size:12px;width:100%" placeholder="e.g. 2 weeks from today">';
+  h+='</div>';
+
+  h+='<div style="display:flex;gap:8px;margin-top:14px">';
+  h+='<button class="btn bg btn-inline" onclick="window.print()">Print / Save as PDF</button>';
+  h+='<button class="btn bo btn-inline" onclick="state.screen=\'results\';render()">← Back</button>';
+  h+='</div></div>';
+  return h;
+}
+
+function renderActionTable(title,color,items){
+  if(items.length===0)return '';
+  var h='<div class="panel" style="border-left:3px solid '+color+'">';
+  h+='<h3 style="font-size:11.5px;color:'+color+';margin-bottom:6px">'+title+'</h3>';
+  h+='<table style="width:100%;border-collapse:collapse;font-size:10.5px">';
+  h+='<tr style="background:var(--fp-grey)"><th style="text-align:left;padding:5px;border-bottom:1px solid var(--fp-border)">#</th><th style="text-align:left;padding:5px;border-bottom:1px solid var(--fp-border)">Action</th><th style="text-align:left;padding:5px;border-bottom:1px solid var(--fp-border);width:25%">Why</th><th style="padding:5px;border-bottom:1px solid var(--fp-border);width:18%">Notes</th></tr>';
+  var currentSection='';
+  for(var i=0;i<items.length;i++){
+    if(items[i].section!==currentSection){
+      currentSection=items[i].section;
+      h+='<tr><td colspan="4" style="padding:5px 5px 2px;font-size:9px;font-weight:700;color:#999;text-transform:uppercase;letter-spacing:.3px;border-bottom:1px solid #f5f5f5">'+currentSection+'</td></tr>';
+    }
+    h+='<tr><td style="padding:5px;border-bottom:1px solid #f5f5f5;color:#aaa;font-size:9px">'+(i+1)+'</td>';
+    h+='<td style="padding:5px;border-bottom:1px solid #f5f5f5">'+items[i].text+'</td>';
+    h+='<td style="padding:5px;border-bottom:1px solid #f5f5f5;font-size:9.5px;color:#888">'+items[i].symptom.substring(0,45)+'</td>';
+    h+='<td style="padding:5px;border-bottom:1px solid #f5f5f5"></td></tr>';
+  }
+  h+='</table></div>';
+  return h;
+}
+
+function renderReportEscalation(){
+  var h='<div class="fade">';
+  h+='<div style="text-align:center;margin-bottom:14px"><p style="font-size:9px;font-weight:700;color:var(--fp-blue);letter-spacing:.4px;margin-top:4px;text-transform:uppercase">Fresh Eyes</p><h2 style="font-size:15px;font-weight:700;color:var(--fp-red);margin-top:4px">Report for Manager</h2><p style="font-size:10.5px;color:#999">For cluster meeting / HQ support</p></div>';
+
+  h+='<div class="panel"><div style="display:flex;gap:10px;flex-wrap:wrap">';
+  h+='<div style="flex:1;min-width:110px"><label style="font-size:10px;color:#999">Store</label><input style="width:100%;border:1px solid var(--fp-border);border-radius:6px;padding:6px 8px;font-size:12px" placeholder="e.g. your store"></div>';
+  h+='<div style="flex:1;min-width:110px"><label style="font-size:10px;color:#999">Branch Manager</label><input style="width:100%;border:1px solid var(--fp-border);border-radius:6px;padding:6px 8px;font-size:12px" placeholder="Your name"></div>';
+  h+='<div style="flex:1;min-width:90px"><label style="font-size:10px;color:#999">Date</label><input style="width:100%;border:1px solid var(--fp-border);border-radius:6px;padding:6px 8px;font-size:12px" value="'+new Date().toLocaleDateString('en-SG')+'"></div>';
+  h+='</div></div>';
+
+  // Escalation items from explored problems
+  var problems=getExploredProblems();
+  var escProblems=[];
+  for(var i=0;i<problems.length;i++){if(problems[i].tier==='esc')escProblems.push(problems[i]);}
+
+  if(escProblems.length>0){
+    h+='<div class="panel" style="border-left:3px solid var(--fp-red)">';
+    h+='<h3 style="color:var(--fp-red)">Issues Observed</h3>';
+    for(var i=0;i<escProblems.length;i++){
+      h+='<div style="padding:6px 0;border-bottom:1px solid #f5f5f5">';
+      h+='<p style="font-size:11.5px;font-weight:600;color:var(--fp-dark)">'+escProblems[i].cause+'</p>';
+      h+='<p style="font-size:10px;color:#999;margin-top:2px">Related to: '+escProblems[i].symptom+'</p>';
+      h+='</div>';
+    }
+    h+='</div>';
+  }
+
+  var notes=getCollectedNotes();
+  if(notes.length>0){
+    h+='<div class="panel" style="border-left:3px solid var(--fp-amber)">';
+    h+='<h3 style="color:var(--fp-amber)">Other Observations (For Investigation)</h3>';
+    for(var n=0;n<notes.length;n++){
+      h+='<p style="font-size:11px;padding:4px 0;border-bottom:1px solid #f5f5f5;color:var(--fp-dark)"><span class="note-tag">'+notes[n].tag+'</span>'+notes[n].text+'</p>';
+    }
+    h+='</div>';
+  }
+
+  h+='<div class="panel">';
+  h+='<h3>Details</h3>';
+  h+='<label style="font-size:10px;color:#999;display:block;margin-bottom:2px;font-weight:600">When does this happen? (time, days, how often)</label>';
+  h+='<textarea style="width:100%;border:1px solid var(--fp-border);border-radius:6px;padding:8px;font-size:11.5px;min-height:44px;margin-bottom:10px;font-family:inherit" placeholder="e.g. Every weekday 5-7pm, worst on Fridays"></textarea>';
+  h+='<label style="font-size:10px;color:#999;display:block;margin-bottom:2px;font-weight:600">How many customers affected per shift?</label>';
+  h+='<textarea style="width:100%;border:1px solid var(--fp-border);border-radius:6px;padding:8px;font-size:11.5px;min-height:36px;margin-bottom:10px;font-family:inherit" placeholder="e.g. About 20-30 customers during peak hour"></textarea>';
+  h+='<label style="font-size:10px;color:#999;display:block;margin-bottom:2px;font-weight:600">What I have already tried</label>';
+  h+='<textarea style="width:100%;border:1px solid var(--fp-border);border-radius:6px;padding:8px;font-size:11.5px;min-height:44px;margin-bottom:10px;font-family:inherit" placeholder="e.g. Moved signs, changed attendant position, briefed team..."></textarea>';
+  h+='<label style="font-size:10px;color:#999;display:block;margin-bottom:2px;font-weight:600">What I need from HQ / my manager</label>';
+  h+='<textarea style="width:100%;border:1px solid var(--fp-border);border-radius:6px;padding:8px;font-size:11.5px;min-height:44px;margin-bottom:10px;font-family:inherit" placeholder="e.g. Approval to move gondola end, additional barrier, maintenance for Machine 3..."></textarea>';
+  h+='</div>';
+
+  h+='<div style="background:#fff;border:2px dashed var(--fp-border);border-radius:10px;padding:20px 14px;text-align:center;margin:10px 0">';
+  h+='<p style="font-size:10.5px;color:#aaa">Attach a photo (print and staple, or paste in digital copy)</p>';
+  h+='<div style="height:80px;margin-top:8px;background:var(--fp-grey);border-radius:6px;display:flex;align-items:center;justify-content:center"><span style="font-size:20px;color:#ccc">📷</span></div>';
+  h+='</div>';
+
+  h+='<div style="display:flex;gap:8px;margin-top:14px">';
+  h+='<button class="btn br btn-inline" onclick="window.print()">Print / Save as PDF</button>';
+  h+='<button class="btn bo btn-inline" onclick="state.screen=\'results\';render()">← Back</button>';
+  h+='</div></div>';
+  return h;
+}
+
+render();
+</script>
+</body>
+</html>
